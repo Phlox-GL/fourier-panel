@@ -360,6 +360,7 @@
           :schema $ quote $ Fn (Map CursorKey V)
             -> $ Map CursorKey V
             :generics V
+            :open :decode
         'read-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-store (raw)
             let
