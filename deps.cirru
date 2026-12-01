@@ -1,5 +1,5 @@
 
-{} (:calcit-version |0.52.0)
+{} (:calcit-version |0.53.0)
   :version |0.4.4
-  :dependencies $ {} (|Phlox-GL/phlox |0.13.3)
-    |calcit-lang/js-ffi |0.2.29
+  :dependencies $ {} (|Phlox-GL/phlox |0.13.4)
+    |calcit-lang/js-ffi |0.2.31

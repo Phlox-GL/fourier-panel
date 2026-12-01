@@ -7,9 +7,9 @@ Fourier Panel
 
 ...Not a meaningful tool, just get those interactive shapes.
 
-### Calcit 0.52.0 升级
+### Calcit 0.53.0 升级
 
-开发和构建需配套 Calcit 与 `@calcit/procs` 0.52.0，重新安装依赖并构建。使用正式 Phlox 0.13.3 和 JS-FFI 0.2.29；波形公式、交互、存档读取及原部署路径保持不变。旧状态中的空值仍在存档读取入口处理。
+开发和构建需配套 Calcit 与 `@calcit/procs` 0.53.0，重新安装依赖并构建。使用正式 Phlox 0.13.4 和 JS-FFI 0.2.31；波形公式、交互、存档读取及原部署路径保持不变。旧状态中的空值仍在存档读取入口处理。
 
 ### 0.45.1 升级对使用者的影响
 
