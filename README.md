@@ -7,6 +7,10 @@ Fourier Panel
 
 ...Not a meaningful tool, just get those interactive shapes.
 
+### Calcit 0.62.0-alpha.5 使用者影响
+
+请配对 Calcit 与 `@calcit/procs` `0.62.0-alpha.5`，Phlox 升级到 `0.13.9`，`js-ffi` 升级到 `0.2.44`，重新安装依赖并构建；界面、公式及交互行为保持不变。
+
 ### Calcit 0.61.0 使用者影响
 
 请配对正式 Calcit 和 `@calcit/procs` 0.61.0，重新安装依赖并构建；界面及交互保持不变。
