@@ -20,11 +20,10 @@
             :code $ quote $ assert= 10
               calc-wave-height 0 10 2 $ * 0.5 &PI
         'child-state-at-index $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn child-state-at-index (states idx)
-            decode-map-as (>> states idx) (Map Tag app.schema/StateNode)
+          :code $ quote $ defn child-state-at-index (states idx) (>> states idx)
           :examples $ []
-          :schema $ quote $ Fn (Map app.schema/CursorKey app.schema/StateNode) Number
-            -> $ Map Tag app.schema/StateNode
+          :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) Number
+            -> $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
           :tests $ [] $ %{} 'TestEntry (:name |preserves-numeric-cursor)
             :code $ quote $ assert= ([] 2)
               .unwrap $ get
@@ -34,15 +33,14 @@
                 , :cursor
         'comp-container $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-container (store)
-            ; println |Store store $ :tab store
             let
-                cursor $ []
                 states $ :states store
-                state $ match (get states :data)
-                  (:some raw) (decode-map-as raw app.schema/PanelState)
+                cursor $ phlox.util/prop-cursor states
+                state $ phlox.util/prop-map-or states :data $ {}
+                waves $ match (phlox.util/prop-list state :waves)
+                  (:some items) (map items prop->wave)
                   (:none)
-                    app.schema/PanelState :waves $ [] (app.schema/Wave :duration 2 :amplitude 10 :phase 1) (app.schema/Wave :duration 2 :amplitude 10 :phase 1) (app.schema/Wave :duration 2 :amplitude 10 :phase 1)
-                waves $ :waves state
+                    [] (app.schema/Wave :duration 2 :amplitude 10 :phase 1) (app.schema/Wave :duration 2 :amplitude 10 :phase 1) (app.schema/Wave :duration 2 :amplitude 10 :phase 1)
               container ({})
                 container
                   {} $ :position $ [] 80 120
@@ -51,18 +49,13 @@
                       comp-control-wave (child-state-at-index states idx)
                         [] 0 $ * idx 200
                         , wave $ fn (new-wave d!)
-                          hint-fn $ Fn app.schema/Wave
-                            Fn app.schema/Op $ -> Unit
-                            -> Unit
-                          d! $ app.schema/Op :control-state cursor $ assoc state :waves (&list:assoc waves idx new-wave)
+                          hint-fn $ Fn app.schema/Wave phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                          d! cursor $ assoc state :waves $ map (&list:assoc waves idx new-wave) wave->prop
                           , &unit
                 comp-wave-combined ([] 740 140) waves
-                comp-wave-circled
-                  decode-map-as (>> states :circled) (Map app.schema/CursorKey app.schema/StateNode)
-                  [] 1000 480
-                  , waves
+                comp-wave-circled (>> states :circled) ([] 1000 480) waves
           :examples $ []
-          :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :js-ffi)
+          :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
         'comp-control-wave $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-control-wave (states position wave on-change)
             container
@@ -74,11 +67,11 @@
                   :value $ :amplitude wave
                   :unit 0.1
                   :min 0
-                  :on-change $ fn (v d!)
-                    hint-fn $ Fn Number
-                      Fn app.schema/Op $ -> Unit
-                      -> Unit
-                    on-change (assoc wave :amplitude v) d!
+                  :on-change $ phlox.core/on-fn $ fn (v d!)
+                    match (phlox.util/val->number v)
+                      (:some n)
+                        on-change (assoc wave :amplitude n) d!
+                      (:none) &unit
               comp-slider (>> states :duration)
                 {}
                   :position $ [] 160 40
@@ -86,11 +79,11 @@
                   :value $ :duration wave
                   :unit 0.01
                   :min 0.01
-                  :on-change $ fn (v d!)
-                    hint-fn $ Fn Number
-                      Fn app.schema/Op $ -> Unit
-                      -> Unit
-                    on-change (assoc wave :duration v) d!
+                  :on-change $ phlox.core/on-fn $ fn (v d!)
+                    match (phlox.util/val->number v)
+                      (:some n)
+                        on-change (assoc wave :duration n) d!
+                      (:none) &unit
               comp-slider (>> states :phase)
                 {}
                   :position $ [] 320 40
@@ -98,18 +91,17 @@
                   :value $ :phase wave
                   :unit 0.01
                   :min 0
-                  :on-change $ fn (v d!)
-                    hint-fn $ Fn Number
-                      Fn app.schema/Op $ -> Unit
-                      -> Unit
-                    on-change (assoc wave :phase v) d!
+                  :on-change $ phlox.core/on-fn $ fn (v d!)
+                    match (phlox.util/val->number v)
+                      (:some n)
+                        on-change (assoc wave :phase n) d!
+                      (:none) &unit
               comp-wave ([]) (:amplitude wave) (:duration wave) (:phase wave)
           :examples $ []
-          :schema $ quote $ Fn (Map Tag app.schema/StateNode) (List Number) app.schema/Wave
-            Fn app.schema/Wave
-              Fn app.schema/Op $ -> Unit
-              -> Unit
+          :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (List Number) app.schema/Wave
+            Fn app.schema/Wave phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
             -> phlox.schema/PhloxElement
+            :features :io :js-ffi :state
         'comp-wave $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-wave (position amplitude duration phase)
             let
@@ -134,12 +126,9 @@
         'comp-wave-circled $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-wave-circled (states position waves)
             let
-                cursor $ decode-map-as
-                  .unwrap $ get states :cursor
-                  List app.schema/CursorKey
-                state $ match (get states :data)
-                  (:some raw) (decode-map-as raw app.schema/FactorState)
-                  (:none) (app.schema/FactorState :factor 1)
+                cursor $ phlox.util/prop-cursor states
+                state $ phlox.util/prop-map-or states :data $ {} (:factor 1)
+                factor $ phlox.util/prop-number-or state :factor 1
                 points $ -> (range 200)
                   map $ fn (x)
                     let
@@ -147,7 +136,7 @@
                           map $ fn (wave)
                             calc-wave-height x (:amplitude wave) (:duration wave) (:phase wave)
                           .foldl 0 &+
-                        angle $ * x 0.1 $ :factor state
+                        angle $ * x 0.1 factor
                       []
                         * h $ cos angle
                         * h $ sin angle
@@ -157,14 +146,14 @@
                   {}
                     :position $ [] 160 40
                     :title |Factor
-                    :value $ :factor state
+                    :value factor
                     :unit 0.01
                     :min 0.01
-                    :on-change $ fn (v d!)
-                      hint-fn $ Fn Number
-                        Fn app.schema/Op $ -> Unit
-                        -> Unit
-                      d! $ app.schema/Op :control-state cursor $ assoc state :factor v
+                    :on-change $ phlox.core/on-fn $ fn (v d!)
+                      match (phlox.util/val->number v)
+                        (:some n)
+                          d! cursor $ assoc state :factor n
+                        (:none) &unit
                 path-graphics ([] 0 0)
                   concat
                     []
@@ -172,7 +161,7 @@
                       PathOp :move-to $ .unwrap $ first points
                     -> points $ map $ fn (p) (PathOp :line-to p)
           :examples $ []
-          :schema $ quote $ Fn (Map app.schema/CursorKey app.schema/StateNode) (List Number) (List app.schema/Wave) (-> phlox.schema/PhloxElement)
+          :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (List Number) (List app.schema/Wave) (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
         'comp-wave-combined $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-wave-combined (position waves)
             let
@@ -198,6 +187,24 @@
                     -> points $ map $ fn (p) (PathOp :line-to p)
           :examples $ []
           :schema $ quote $ Fn (List Number) (List app.schema/Wave) (-> phlox.schema/PhloxElement)
+        'prop->wave $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn prop->wave (item)
+            let
+                m $ .unwrap-or (phlox.util/val->map item) ({})
+              app.schema/Wave :amplitude (phlox.util/prop-number-or m :amplitude 10) :duration (phlox.util/prop-number-or m :duration 2) :phase $ phlox.util/prop-number-or m :phase 1
+          :examples $ []
+          :schema $ quote $ Fn phlox.schema/PhloxPropValue (-> app.schema/Wave)
+          :tests $ [] $ %{} 'TestEntry (:name |roundtrip-wave-prop)
+            :code $ quote $ assert= (app.schema/Wave :amplitude 12 :duration 3 :phase 0.5)
+              prop->wave $ wave->prop $ app.schema/Wave :amplitude 12 :duration 3 :phase 0.5
+        'wave->prop $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn wave->prop (wave)
+            {}
+              :amplitude $ :amplitude wave
+              :duration $ :duration wave
+              :phase $ :phase wave
+          :examples $ []
+          :schema $ quote $ Fn app.schema/Wave (-> phlox.schema/PhloxPropValue)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -213,9 +220,9 @@
         'detect-cdn? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn detect-cdn? ()
             cond
-                exists? js/window
+                calcit.js/exists? js/window
                 , false
-              (exists? js/process)
+              (calcit.js/exists? js/process)
                 let
                     raw js/process.env.cdn
                   if (js-present? raw)
@@ -254,23 +261,24 @@
           :code $ quote $ defn dispatch-phlox! (event)
             when dev? $ println |dispatch! event
             match event
-              (:control-state cursor data)
-                dispatch! $ schema/Op :control-state
-                  decode-map-as cursor $ List app.schema/CursorKey
-                  decode-map-as data schema/ControlState
-              (:states cursor data)
-                dispatch! $ schema/Op :states
-                  decode-map-as cursor $ List app.schema/CursorKey
-                  decode-map-as data $ Map Tag schema/SliderField
-              (:hydrate-storage data)
-                dispatch! $ schema/Op :hydrate-storage $ schema/read-store data
-              _ $ println "|unknown op" event
+              (:states cursor data-opt)
+                match data-opt
+                  (:some data)
+                    dispatch! $ schema/Op :states cursor data
+                  (:none) &unit
+              (:op op-tag data-opt)
+                match op-tag
+                  :hydrate-storage $ match data-opt
+                    (:some data)
+                      dispatch! $ schema/Op :hydrate-storage $ schema/read-store data
+                    (:none) &unit
+                  _ $ println "|unknown op" op-tag data-opt
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :js-ffi :state)
+          :schema $ quote $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
-            -> (new FontFaceObserver "|Josefin Sans") (phlox.core/ffi-load-font)
+            -> (calcit.js/new FontFaceObserver "|Josefin Sans") (phlox.core/ffi-load-font)
               phlox.core/ffi-then $ fn (event) (render-app!)
             add-watch! *store :change $ fn (store prev) (render-app!)
             println "|App Started"
@@ -304,62 +312,74 @@
             |fontfaceobserver-es :default FontFaceObserver
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'ControlState $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion ControlState app.schema/PanelState app.schema/FactorState
-          :examples $ []
-          :schema $ quote UnionDef
-        'CursorKey $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion CursorKey Tag String Number
-          :examples $ []
-          :schema $ quote UnionDef
-        'FactorState $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defstruct FactorState (:factor Number)
-          :examples $ []
-          :schema $ quote StructDef
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
-            :control-state (List app.schema/CursorKey) app.schema/ControlState
-            :states (List app.schema/CursorKey) (Map Tag SliderField)
+            :states (List phlox.schema/PhloxChildKey) phlox.schema/PhloxPropValue
             :hydrate-storage app.schema/Store
           :examples $ []
           :schema $ quote EnumDef
-        'PanelState $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defstruct PanelState
-            :waves $ List app.schema/Wave
-          :examples $ []
-          :schema $ quote StructDef
-        'SliderField $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion SliderField Number Bool
-          :examples $ []
-          :schema $ quote UnionDef
-        'StateNode $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion StateNode app.schema/PanelState app.schema/FactorState app.schema/SliderField (List app.schema/CursorKey) (Map app.schema/CursorKey app.schema/StateNode)
-          :examples $ []
-          :schema $ quote UnionDef
-        'StatePayload $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defunion StatePayload PanelState FactorState (Map Tag SliderField)
-          :examples $ []
-          :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store (:tab Tag) (:x Number) (:keyboard-on? Bool) (:counted Number)
-            :states $ Map app.schema/CursorKey app.schema/StateNode
-            :cursor $ List app.schema/CursorKey
+            :states $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
+            :cursor $ List phlox.schema/PhloxChildKey
           :examples $ []
           :schema $ quote StructDef
         'Wave $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Wave (:amplitude Number) (:duration Number) (:phase Number)
           :examples $ []
           :schema $ quote StructDef
-        'drop-nil-state-data $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn drop-nil-state-data (states)
-            match (get states :data)
-              (:some value)
-                if (nil? value) (.dissoc states :data) states
-              (:none) states
+        'decode-prop-map $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-prop-map (m)
+            foldl (&map:to-list m)
+              assert-type ({}) (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue)
+              fn (acc pair)
+                hint-fn $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (Tuple phlox.schema/PhloxChildKey Dynamic)
+                  -> $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
+                let[] (k v) pair $ match (decode-prop-value v)
+                  (:some val) (assoc acc k val)
+                  (:none) acc
           :examples $ []
-          :schema $ quote $ Fn (Map CursorKey V)
-            -> $ Map CursorKey V
-            :generics V
+          :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey Dynamic)
+            -> $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
+            :open :decode
+        'decode-prop-value $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-prop-value (v)
+            cond
+                bool? v
+                assert-type
+                  Some $ decode-map-as v Bool
+                  Option phlox.schema/PhloxPropValue
+              (number? v)
+                assert-type
+                  Some $ decode-map-as v Number
+                  Option phlox.schema/PhloxPropValue
+              (string? v)
+                assert-type
+                  Some $ decode-map-as v String
+                  Option phlox.schema/PhloxPropValue
+              (tag? v)
+                assert-type
+                  Some $ decode-map-as v Tag
+                  Option phlox.schema/PhloxPropValue
+              (list? v)
+                assert-type
+                  Some $ foldl
+                    decode-map-as v $ List Dynamic
+                    assert-type ([]) (List phlox.schema/PhloxPropValue)
+                    fn (acc item)
+                      hint-fn $ Fn (List phlox.schema/PhloxPropValue) Dynamic $ -> (List phlox.schema/PhloxPropValue)
+                      match (decode-prop-value item)
+                        (:some val) (append acc val)
+                        (:none) acc
+                  Option phlox.schema/PhloxPropValue
+              (map? v)
+                assert-type
+                  Some $ decode-prop-map $ decode-map-as v (Map phlox.schema/PhloxChildKey Dynamic)
+                  Option phlox.schema/PhloxPropValue
+              true $ assert-type None $ Option phlox.schema/PhloxPropValue
+          :examples $ []
+          :schema $ quote $ Fn Dynamic
+            -> $ Option phlox.schema/PhloxPropValue
             :open :decode
         'read-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-store (raw)
@@ -367,16 +387,30 @@
                 fields $ decode-map-as
                   if (struct? raw) (&struct:to-map raw) raw
                   Map Tag Dynamic
-                root $ drop-nil-state-data $ decode-map-as
-                  .unwrap $ get fields :states
-                  Map CursorKey Dynamic
-                states $ match (get root :circled)
-                  (:some branch)
-                    if (map? branch)
-                      .assoc root :circled $ drop-nil-state-data $ decode-map-as branch (Map CursorKey Dynamic)
-                      , root
-                  (:none) root
-              decode-map-as (.assoc fields :states states) Store
+                states-raw $ match (get fields :states)
+                  (:some raw-states)
+                    decode-map-as raw-states $ Map phlox.schema/PhloxChildKey Dynamic
+                  (:none)
+                    assert-type ({}) (Map phlox.schema/PhloxChildKey Dynamic)
+                states $ decode-prop-map states-raw
+                tab $ match (get fields :tab)
+                  (:some v) (decode-map-as v Tag)
+                  (:none) :drafts
+                x $ match (get fields :x)
+                  (:some v) (decode-map-as v Number)
+                  (:none) 0
+                keyboard-on? $ match (get fields :keyboard-on?)
+                  (:some v) (decode-map-as v Bool)
+                  (:none) false
+                counted $ match (get fields :counted)
+                  (:some v) (decode-map-as v Number)
+                  (:none) 0
+                cursor $ match (get fields :cursor)
+                  (:some v)
+                    decode-map-as v $ List phlox.schema/PhloxChildKey
+                  (:none)
+                    assert-type ([]) (List phlox.schema/PhloxChildKey)
+              Store :tab tab :x x :keyboard-on? keyboard-on? :counted counted :states states :cursor cursor
           :examples $ []
           :schema $ quote $ Fn Raw (-> Store) (:generics Raw) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-defaults-from-explicit-nil)
@@ -407,22 +441,21 @@
         'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op _op-id _op-time)
             match op
-              (:control-state cursor data) (write-state store cursor data)
               (:states cursor data) (write-state store cursor data)
               (:hydrate-storage stored) stored
           :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-mixed-state-tree)
             :code $ quote $ let
-                panel $ app.schema/PanelState :waves $ []
-                factor $ app.schema/FactorState :factor 2
+                panel $ {} $ :waves ([])
+                factor $ {} $ :factor 2
                 slider $ {} (:dragging? true) (:x0 20) (:v0 2)
                 next $ -> app.schema/store
                   updater
-                    app.schema/Op :control-state ([]) panel
+                    app.schema/Op :states ([]) panel
                     , |panel 0
                   updater
-                    app.schema/Op :control-state ([] :circled) factor
+                    app.schema/Op :states ([] :circled) factor
                     , |factor 0
                   updater
                     app.schema/Op :states ([] 2 :amplitude) slider
@@ -435,10 +468,8 @@
                 :states next
         'write-state $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn write-state (store cursor data)
-            assoc store :states $ decode-map-as
-              assoc-in (:states store) (conj cursor :data) data
-              Map app.schema/CursorKey app.schema/StateNode
+            assoc store :states $ phlox.cursor/assoc-state-path (:states store) (conj cursor :data) data
           :examples $ []
-          :schema $ quote $ Fn app.schema/Store (List app.schema/CursorKey) app.schema/StatePayload (-> app.schema/Store)
+          :schema $ quote $ Fn app.schema/Store (List phlox.schema/PhloxChildKey) phlox.schema/PhloxPropValue (-> app.schema/Store)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
