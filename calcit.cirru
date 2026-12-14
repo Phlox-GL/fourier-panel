@@ -248,15 +248,16 @@
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store schema/store
           :examples $ []
-          :schema $ quote $ Ref schema/Store
+          :schema $ quote $ Ref schema/Store (:open :cache)
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *store $ updater @*store op
               decode-map-as (shortid/generate) String
               decode-map-as (js/Date.now) Number
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
         'dispatch-phlox! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch-phlox! (event)
             when dev? $ println |dispatch! event
@@ -280,13 +281,11 @@
           :code $ quote $ defn main! () (; js/console.log PIXI)
             -> (calcit.js/new FontFaceObserver "|Josefin Sans") (phlox.core/ffi-load-font)
               phlox.core/ffi-then $ fn (event) (render-app!)
-            add-watch! *store :change $ fn (store prev) (render-app!)
             println "|App Started"
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn reload! () (println "|Code updated.") (clear-phlox-caches!) (remove-watch! *store :change)
-            add-watch! *store :change $ fn (store prev) (render-app!)
+          :code $ quote $ defn reload! () (println "|Code updated.") (clear-phlox-caches!)
             render-app-with-options! $ {} $ :swap? true
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
@@ -385,7 +384,9 @@
           :code $ quote $ defn read-store (raw)
             let
                 fields $ decode-map-as
-                  if (struct? raw) (&struct:to-map raw) raw
+                  match (try-struct->map raw)
+                    (:some m) m
+                    (:none) raw
                   Map Tag Dynamic
                 states-raw $ match (get fields :states)
                   (:some raw-states)
