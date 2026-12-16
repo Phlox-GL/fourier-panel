@@ -418,8 +418,8 @@
             :code $ quote $ let
                 fields $ &struct:to-map store
                 slider $ {} (:dragging? true) (:x0 20)
-                legacy $ {} (:data nil)
-                  :circled $ {} $ :data nil
+                legacy $ {} (:data None)
+                  :circled $ {} $ :data None
                   2 $ {} $ :amplitude
                     {} $ :data slider
                 restored $ read-store $ assoc fields :states legacy
