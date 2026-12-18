@@ -49,7 +49,7 @@
                       comp-control-wave (child-state-at-index states idx)
                         [] 0 $ * idx 200
                         , wave $ fn (new-wave d!)
-                          hint-fn $ Fn app.schema/Wave phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
+                          fn-type $ Fn app.schema/Wave phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
                           d! cursor $ assoc state :waves $ map (&list:assoc waves idx new-wave) wave->prop
                           , &unit
                 comp-wave-combined ([] 740 140) waves
@@ -332,7 +332,7 @@
             foldl (&map:to-list m)
               assert-type ({}) (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue)
               fn (acc pair)
-                hint-fn $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (Tuple phlox.schema/PhloxChildKey Dynamic)
+                fn-type $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (Tuple phlox.schema/PhloxChildKey Dynamic)
                   -> $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
                 let[] (k v) pair $ match (decode-prop-value v)
                   (:some val) (assoc acc k val)
@@ -366,7 +366,7 @@
                     decode-map-as v $ List Dynamic
                     assert-type ([]) (List phlox.schema/PhloxPropValue)
                     fn (acc item)
-                      hint-fn $ Fn (List phlox.schema/PhloxPropValue) Dynamic $ -> (List phlox.schema/PhloxPropValue)
+                      fn-type $ Fn (List phlox.schema/PhloxPropValue) Dynamic $ -> (List phlox.schema/PhloxPropValue)
                       match (decode-prop-value item)
                         (:some val) (append acc val)
                         (:none) acc
