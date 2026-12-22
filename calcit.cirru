@@ -3,25 +3,21 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |phlox/
-      :type-slots $ {}
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'calc-wave-height $ %{} 'CodeEntry (:doc |)
+        'calc-wave-height $ %{} 'CodeEntry
           :code $ quote $ defn calc-wave-height (x amplitude duration phase)
             * amplitude $ sin $ + phase
               / (* 0.1 x) duration
-          :examples $ []
           :schema $ quote $ Fn Number Number Number Number (-> Number)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-quarter-cycle-amplitude)
             :code $ quote $ assert= 10
               calc-wave-height 0 10 2 $ * 0.5 &PI
-        'child-state-at-index $ %{} 'CodeEntry (:doc |)
+        'child-state-at-index $ %{} 'CodeEntry
           :code $ quote $ defn child-state-at-index (states idx) (>> states idx)
-          :examples $ []
           :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) Number
             -> $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
           :tests $ [] $ %{} 'TestEntry (:name |preserves-numeric-cursor)
@@ -31,7 +27,7 @@
                   {} $ :cursor $ []
                   , 2
                 , :cursor
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (store)
             let
                 states $ :states store
@@ -54,9 +50,8 @@
                           , &unit
                 comp-wave-combined ([] 740 140) waves
                 comp-wave-circled (>> states :circled) ([] 1000 480) waves
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
-        'comp-control-wave $ %{} 'CodeEntry (:doc |)
+        'comp-control-wave $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-control-wave (states position wave on-change)
             container
               {} $ :position position
@@ -97,12 +92,11 @@
                         on-change (assoc wave :phase n) d!
                       (:none) &unit
               comp-wave ([]) (:amplitude wave) (:duration wave) (:phase wave)
-          :examples $ []
           :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (List Number) app.schema/Wave
             Fn app.schema/Wave phlox.schema/PhloxDispatch (-> Unit) (:features :io :js-ffi :state)
             -> phlox.schema/PhloxElement
             :features :io :js-ffi :state
-        'comp-wave $ %{} 'CodeEntry (:doc |)
+        'comp-wave $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-wave (position amplitude duration phase)
             let
                 points $ -> (range 200)
@@ -121,9 +115,8 @@
                       PathOp :line-style (hslx 0 0 100) 1 1
                       PathOp :move-to $ .unwrap $ first points
                     -> points $ map $ fn (p) (PathOp :line-to p)
-          :examples $ []
           :schema $ quote $ Fn (List Number) Number Number Number (-> phlox.schema/PhloxElement)
-        'comp-wave-circled $ %{} 'CodeEntry (:doc |)
+        'comp-wave-circled $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-wave-circled (states position waves)
             let
                 cursor $ phlox.util/prop-cursor states
@@ -160,9 +153,8 @@
                       PathOp :line-style (hslx 0 0 100) 1 1
                       PathOp :move-to $ .unwrap $ first points
                     -> points $ map $ fn (p) (PathOp :line-to p)
-          :examples $ []
           :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue) (List Number) (List app.schema/Wave) (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
-        'comp-wave-combined $ %{} 'CodeEntry (:doc |)
+        'comp-wave-combined $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-wave-combined (position waves)
             let
                 points $ -> (range 200)
@@ -185,39 +177,34 @@
                       PathOp :line-style (hslx 0 0 100) 1 1
                       PathOp :move-to $ .unwrap $ first points
                     -> points $ map $ fn (p) (PathOp :line-to p)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List app.schema/Wave) (-> phlox.schema/PhloxElement)
-        'prop->wave $ %{} 'CodeEntry (:doc |)
+        'prop->wave $ %{} 'CodeEntry
           :code $ quote $ defn prop->wave (item)
             let
                 m $ .unwrap-or (phlox.util/val->map item) ({})
               app.schema/Wave :amplitude (phlox.util/prop-number-or m :amplitude 10) :duration (phlox.util/prop-number-or m :duration 2) :phase $ phlox.util/prop-number-or m :phase 1
-          :examples $ []
           :schema $ quote $ Fn phlox.schema/PhloxPropValue (-> app.schema/Wave)
           :tests $ [] $ %{} 'TestEntry (:name |roundtrip-wave-prop)
             :code $ quote $ assert= (app.schema/Wave :amplitude 12 :duration 3 :phase 0.5)
               prop->wave $ wave->prop $ app.schema/Wave :amplitude 12 :duration 3 :phase 0.5
-        'wave->prop $ %{} 'CodeEntry (:doc |)
+        'wave->prop $ %{} 'CodeEntry
           :code $ quote $ defn wave->prop (wave)
             {}
               :amplitude $ :amplitude wave
               :duration $ :duration wave
               :phase $ :phase wave
-          :examples $ []
           :schema $ quote $ Fn app.schema/Wave (-> phlox.schema/PhloxPropValue)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            phlox.core :refer $ defcomp hslx rect circle text container path-graphics create-list >>
-            phlox.schema :refer $ PathOp
-            phlox.comp.slider :refer $ comp-slider
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          phlox.core :refer $ defcomp hslx rect circle text container path-graphics create-list >>
+          phlox.schema :refer $ PathOp
+          phlox.comp.slider :refer $ comp-slider
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'cdn? $ %{} 'CodeEntry (:doc |)
+        'cdn? $ %{} 'CodeEntry
           :code $ quote $ def cdn? (detect-cdn?)
-          :examples $ []
           :schema $ quote Bool
-        'detect-cdn? $ %{} 'CodeEntry (:doc |)
+        'detect-cdn? $ %{} 'CodeEntry
           :code $ quote $ defn detect-cdn? ()
             cond
                 calcit.js/exists? js/window
@@ -229,36 +216,31 @@
                     = |true $ expect-string |process.env.cdn raw
                     , false
               true false
-          :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev? true
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main.css) (:cdn-url |http://cdn.tiye.me/phlox/) (:title |Phlox) (:icon |http://cdn.tiye.me/logo/quamolit.png) (:storage-key |phlox)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
-          :require $ js-ffi.contract :refer $ expect-string
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config $ :require
+          js-ffi.contract :refer $ expect-string
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store schema/store
-          :examples $ []
           :schema $ quote $ Ref schema/Store
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             reset! *store $ updater @*store op
               decode-map-as (shortid/generate) String
               decode-map-as (js/Date.now) Number
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'dispatch-phlox! $ %{} 'CodeEntry (:doc |)
+        'dispatch-phlox! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-phlox! (event)
             when dev? $ println |dispatch! event
             match event
@@ -275,59 +257,50 @@
                     (:none) &unit
                   _ $ println "|unknown op" op-tag data-opt
             , &unit
-          :examples $ []
           :schema $ quote $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (; js/console.log PIXI)
             -> (calcit.js/new FontFaceObserver "|Josefin Sans") (phlox.core/ffi-load-font)
               phlox.core/ffi-then $ fn (event) (render-app!)
             println "|App Started"
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (println "|Code updated.") (clear-phlox-caches!)
             render-app-with-options! $ {} $ :swap? true
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-app-with-options! $ {}
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'render-app-with-options! $ %{} 'CodeEntry (:doc |)
+        'render-app-with-options! $ %{} 'CodeEntry
           :code $ quote $ defn render-app-with-options! (options)
             render! (comp-container @*store) dispatch-phlox! options
-          :examples $ []
           :schema $ quote $ Fn (Map Tag Bool) (-> Unit) (:features :io :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require (|pixi.js :as PIXI)
-            phlox.core :refer $ render! clear-phlox-caches!
-            app.comp.container :refer $ comp-container
-            app.schema :as schema
-            app.config :refer $ dev?
-            |shortid :as shortid
-            app.updater :refer $ updater
-            |fontfaceobserver-es :default FontFaceObserver
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require (|pixi.js :as PIXI)
+          phlox.core :refer $ render! clear-phlox-caches!
+          app.comp.container :refer $ comp-container
+          app.schema :as schema
+          app.config :refer $ dev?
+          |shortid :as shortid
+          app.updater :refer $ updater
+          |fontfaceobserver-es :default FontFaceObserver
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List phlox.schema/PhloxChildKey) phlox.schema/PhloxPropValue
             :hydrate-storage app.schema/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store (:tab Tag) (:x Number) (:keyboard-on? Bool) (:counted Number)
             :states $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
             :cursor $ List phlox.schema/PhloxChildKey
-          :examples $ []
           :schema $ quote StructDef
-        'Wave $ %{} 'CodeEntry (:doc |)
+        'Wave $ %{} 'CodeEntry
           :code $ quote $ defstruct Wave (:amplitude Number) (:duration Number) (:phase Number)
-          :examples $ []
           :schema $ quote StructDef
-        'decode-prop-map $ %{} 'CodeEntry (:doc |)
+        'decode-prop-map $ %{} 'CodeEntry
           :code $ quote $ defn decode-prop-map (m)
             foldl (&map:to-list m)
               assert-type ({}) (Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue)
@@ -337,11 +310,10 @@
                 let[] (k v) pair $ match (decode-prop-value v)
                   (:some val) (assoc acc k val)
                   (:none) acc
-          :examples $ []
           :schema $ quote $ Fn (Map phlox.schema/PhloxChildKey Dynamic)
             -> $ Map phlox.schema/PhloxChildKey phlox.schema/PhloxPropValue
             :open :decode
-        'decode-prop-value $ %{} 'CodeEntry (:doc |)
+        'decode-prop-value $ %{} 'CodeEntry
           :code $ quote $ defn decode-prop-value (v)
             cond
                 bool? v
@@ -376,11 +348,10 @@
                   Some $ decode-prop-map $ decode-map-as v (Map phlox.schema/PhloxChildKey Dynamic)
                   Option phlox.schema/PhloxPropValue
               true $ assert-type None $ Option phlox.schema/PhloxPropValue
-          :examples $ []
           :schema $ quote $ Fn Dynamic
             -> $ Option phlox.schema/PhloxPropValue
             :open :decode
-        'read-store $ %{} 'CodeEntry (:doc |)
+        'read-store $ %{} 'CodeEntry
           :code $ quote $ defn read-store (raw)
             let
                 fields $ decode-map-as
@@ -412,7 +383,6 @@
                   (:none)
                     assert-type ([]) (List phlox.schema/PhloxChildKey)
               Store :tab tab :x x :keyboard-on? keyboard-on? :counted counted :states states :cursor cursor
-          :examples $ []
           :schema $ quote $ Fn Raw (-> Store) (:generics Raw) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-defaults-from-explicit-nil)
             :code $ quote $ let
@@ -430,21 +400,19 @@
                     {} $ :data slider
                 :states restored
               assert= store $ read-store store
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :tab :drafts :x 0 :keyboard-on? false :counted 0 :states ({}) :cursor $ []
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op _op-id _op-time)
             match op
               (:states cursor data) (write-state store cursor data)
               (:hydrate-storage stored) stored
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op String Number (-> app.schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-mixed-state-tree)
             :code $ quote $ let
@@ -467,10 +435,9 @@
                   2 $ {} $ :amplitude
                     {} $ :data slider
                 :states next
-        'write-state $ %{} 'CodeEntry (:doc |)
+        'write-state $ %{} 'CodeEntry
           :code $ quote $ defn write-state (store cursor data)
             assoc store :states $ phlox.cursor/assoc-state-path (:states store) (conj cursor :data) data
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (List phlox.schema/PhloxChildKey) phlox.schema/PhloxPropValue (-> app.schema/Store)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
